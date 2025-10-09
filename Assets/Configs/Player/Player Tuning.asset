@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab1576af2d81f5e4ebcfa905d2795f0d, type: 3}
+  m_Name: Player Tuning
+  m_EditorClassIdentifier: 
+  walkSpeed: 5
+  runSpeed: 10
+  airSpeed: 10
+  airSpeedClamp: 0.1
+  turnSpeed: 17.5
+  turnSpeedAir: 7.5
+  idleMag: 0.1
+  walkMag: 0.2
+  runMag: 0.7
+  idleFrames: 4
+  walkFrames: 4
+  idleAnimParam: 0
+  walkAnimParam: 0.7
+  runAnimParam: 1
+  jumpVelocity: 10
+  jumpLockFrames: 3
+  gravity: -0.4
+  groundedGravity: -4
+  pushPower: 2
+  throwPower: 250
+  shieldMaxAngle: 20

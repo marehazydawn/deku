@@ -286,10 +286,10 @@ public class MoveObject : MonoBehaviour
         {
             // gravity
             if (!_pA.controller.isGrounded)
-                _pA.fallVelocity += _pA.gravity;
+                _pA.fallVelocity += _pA.tuning.gravity;
             // landed
             else
-                _pA.fallVelocity = _pA.groundedGravity;
+                _pA.fallVelocity = _pA.tuning.groundedGravity;
 
             // move to new position
             _pA.controller.Move(new Vector3(0, _pA.fallVelocity, 0) * Time.deltaTime);

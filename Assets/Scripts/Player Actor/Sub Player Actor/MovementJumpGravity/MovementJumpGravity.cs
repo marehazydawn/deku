@@ -120,7 +120,7 @@ public class MovementJumpGravity : State
 
         // gravity and jump velocity
         if (!_pA.controller.isGrounded)
-            _pA.fallVelocity += _pA.gravity;
+            _pA.fallVelocity += _pA.tuning.gravity;
 
         // transition frame delay
         frameDelay(v);
@@ -130,18 +130,18 @@ public class MovementJumpGravity : State
             fixFacingAngleToCamera(ref v);
 
         // animation speed
-        if (isRun) setAnimParam(_pA.runAnimParam);
+        if (isRun) setAnimParam(_pA.tuning.runAnimParam);
         else if (isWalk)
         {
             float param;
             if (walkFrame == -1)
-                param = _pA.walkAnimParam;
+                param = _pA.tuning.walkAnimParam;
             else
             // base + (param difference * frame percent/100)
             {
-                float frameDiv = (float)walkFrame / _pA.walkFrames;
+                float frameDiv = (float)walkFrame / _pA.tuning.walkFrames;
                 float frameD = (frameDiv) * (-1.0f) + 1.0f;
-                param = _pA.walkAnimParam + ((_pA.runAnimParam - _pA.walkAnimParam) * frameD);
+                param = _pA.tuning.walkAnimParam + ((_pA.tuning.runAnimParam - _pA.tuning.walkAnimParam) * frameD);
                 //Debug.Log(param);
             }
 
@@ -152,16 +152,16 @@ public class MovementJumpGravity : State
             //Debug.Log("testtt " + walkFrame);
             float param;
             if (idleFrame == -1)
-                param = _pA.idleAnimParam;
+                param = _pA.tuning.idleAnimParam;
             else
             {
                 // base + (param difference * frame percent/100)
 
 
-                float frameDiv = (float)idleFrame / _pA.idleFrames;
+                float frameDiv = (float)idleFrame / _pA.tuning.idleFrames;
                 float frameD = (frameDiv) * (-1.0f) + 1.0f;
-                param = _pA.idleAnimParam + ((_pA.walkAnimParam - _pA.idleAnimParam) * frameD);
-                //param = 0.0f + (_pA.walkAnimParam - _pA.idleAnimParam * ((((float) idleFrame / _pA.idleFrames) * (-1f)) + 1f));
+                param = _pA.tuning.idleAnimParam + ((_pA.tuning.walkAnimParam - _pA.tuning.idleAnimParam) * frameD);
+                //param = 0.0f + (_pA.tuning.walkAnimParam - _pA.tuning.idleAnimParam * ((((float) idleFrame / _pA.tuning.idleFrames) * (-1f)) + 1f));
             }
 
             setAnimParam(param);
@@ -193,7 +193,7 @@ public class MovementJumpGravity : State
             // Clamp lock airspeed
             float adjust = (1.0f - new Vector2(v.x, v.y).magnitude);
             if (adjust > 1.0f) adjust = 1.0f;
-            adjust *= _pA.airSpeedClamp;
+            adjust *= _pA.tuning.airSpeedClamp;
             mag = jumpLockMag - adjust;
             if (mag > 1.0f) mag = 1.0f;
             if (mag < 0.0f) mag = 0.0f;
@@ -218,7 +218,7 @@ public class MovementJumpGravity : State
     {
         if (isStrafing)
         {
-            /*if (mag < _pA.idleMag)
+            /*if (mag < _pA.tuning.idleMag)
             {
                 isIdle = false;
                 isWalk = false;
@@ -226,7 +226,7 @@ public class MovementJumpGravity : State
                 idleFrame = -1;
                 walkFrame = -1;
             }
-            else*/ if (mag < _pA.walkMag)
+            else*/ if (mag < _pA.tuning.walkMag)
             {
                 //Debug.Log(v.x + ", " + v.y);
                 isIdle = true;
@@ -235,14 +235,14 @@ public class MovementJumpGravity : State
                 idleFrame = -1;
                 walkFrame = -1;
             }
-            else if (mag < _pA.runMag || isIdle)
+            else if (mag < _pA.tuning.runMag || isIdle)
             {
                 //Debug.Log("Idle " + idleFrame);
                 isWalk = false;
                 if (idleFrame == -1)
                 {
                     isIdle = true;
-                    idleFrame = _pA.idleFrames;
+                    idleFrame = _pA.tuning.idleFrames;
                 }
                 else if (idleFrame == 0)
                 {
@@ -261,7 +261,7 @@ public class MovementJumpGravity : State
             else if (isWalk)
             {
                 if (walkFrame == -1)
-                    walkFrame = _pA.walkFrames;
+                    walkFrame = _pA.tuning.walkFrames;
                 else if (walkFrame == 0)
                 {
                     isWalk = false;
@@ -279,9 +279,9 @@ public class MovementJumpGravity : State
             isRun = false;
             idleFrame = -1;
             walkFrame = -1;
-            if (mag < _pA.walkMag)
+            if (mag < _pA.tuning.walkMag)
                 isIdle = true;
-            else if (mag < _pA.runMag)
+            else if (mag < _pA.tuning.runMag)
             {
                 isWalk = true;
                 idleFrame = 0;
@@ -305,12 +305,12 @@ public class MovementJumpGravity : State
                   _pA.camera.transform.eulerAngles.y;
         if (isStrafing)
         {
-            if      (isRun)  speed = _pA.runSpeed;
-            else if (isWalk) speed = _pA.walkSpeed;
+            if      (isRun)  speed = _pA.tuning.runSpeed;
+            else if (isWalk) speed = _pA.tuning.walkSpeed;
             else             speed = 0.0f;
         }
         else
-            speed = _pA.airSpeed * mag;
+            speed = _pA.tuning.airSpeed * mag;
 
         // facing from desired direction with camera angle in mind
 
@@ -340,14 +340,14 @@ public class MovementJumpGravity : State
                 if (isStrafing)
                 {
                     if (isRun)
-                        velocity = _pA.turnSpeed * Time.deltaTime;
-                    else if (false)//(mag < _pA.idleMag)
+                        velocity = _pA.tuning.turnSpeed * Time.deltaTime;
+                    else if (false)//(mag < _pA.tuning.idleMag)
                         return curFacing * Maths.Deg2Rad;
                     else
                         velocity = 9000.0f * Time.deltaTime;
                 }
                 else
-                    velocity = _pA.turnSpeedAir * Time.deltaTime;
+                    velocity = _pA.tuning.turnSpeedAir * Time.deltaTime;
 
                 // check if velocity is less than the difference
                 if ((curFacing <= newFacing && curFacing + velocity >= newFacing) ||
@@ -386,7 +386,7 @@ public class MovementJumpGravity : State
         Vector3 v = moveAction.ReadValue<Vector2>();
         Vector3 v2 = _pA.ShieldTargetCrouch.transform.localPosition;
         Vector3 pos = _pA.ShieldTargetCrouch.transform.position;
-        pos = new Vector3(v2.x + (v.x * _pA.shieldMaxAngle), v2.y + (v.y * _pA.shieldMaxAngle), v2.z);
+        pos = new Vector3(v2.x + (v.x * _pA.tuning.shieldMaxAngle), v2.y + (v.y * _pA.tuning.shieldMaxAngle), v2.z);
         _pA.ShieldTarget.transform.localPosition = pos;
     }
 
@@ -422,7 +422,7 @@ public class MovementJumpGravity : State
             // landed
             else if (_pA.controller.isGrounded && jumpLockFrame <= 0)
             {
-                _pA.fallVelocity = _pA.groundedGravity;
+                _pA.fallVelocity = _pA.tuning.groundedGravity;
                 Transition(false, "Strafe");
             }
             else if (crouchAction.WasReleasedThisFrame())
@@ -475,8 +475,8 @@ public class MovementJumpGravity : State
     public void jump()
     {
         Transition(true, "Air");
-        _pA.fallVelocity = _pA.jumpVelocity;
-        jumpLockFrame = _pA.jumpLockFrames;
+        _pA.fallVelocity = _pA.tuning.jumpVelocity;
+        jumpLockFrame = _pA.tuning.jumpLockFrames;
         jumpLockMag = mag;
     }
 

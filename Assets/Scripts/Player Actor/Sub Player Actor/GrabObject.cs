@@ -59,7 +59,7 @@ public class GrabObject : MonoBehaviour
                 _curObject.transform.parent = null;
                 rB.isKinematic = _isKinematic;
 
-                rB.AddRelativeForce(new Vector3 (0, 1, 1) * _pA.throwPower);
+                rB.AddRelativeForce(new Vector3 (0, 1, 1) * _pA.tuning.throwPower);
 
                 _curObject = null;
                 _pA.isHoldingObject = false;

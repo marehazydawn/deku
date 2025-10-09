@@ -2,9 +2,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Animations.Rigging;
+
 public class PlayerActor : MonoBehaviour
 {
-    // --
+    public PlayerTuning tuning;
 
     public enum StateIndex
     {
@@ -26,34 +27,6 @@ public class PlayerActor : MonoBehaviour
         stateIndex = s;
     }
 
-    // --
-
-    // attributes
-    public float walkSpeed = 5.0f;
-    public float runSpeed = 10.0f;
-    public float airSpeed = 10.0f;
-    public float airSpeedClamp = 0.1f;
-    public float turnSpeed = 17.5f;
-    public float turnSpeedAir = 7.5f;
-
-    public float idleMag = 0.1f;
-    public float walkMag = 0.2f;
-    public float runMag = 0.7f;
-    public int idleFrames = 4;
-    public int walkFrames = 4;
-
-    public float idleAnimParam = 0.0f;
-    public float walkAnimParam = 0.7f;
-    public float runAnimParam = 1.0f;
-
-    public float jumpVelocity = 10.0f;
-    public int jumpLockFrames = 3;
-    public float gravity = -0.4f;
-    public float groundedGravity = -4.0f;
-
-    public float pushPower = 2.0f;
-    public float throwPower = 250.0f;
-    
     [HideInInspector]
     public new Camera camera;
 
@@ -86,7 +59,6 @@ public class PlayerActor : MonoBehaviour
     [SerializeField]
     private GameObject _grabObjectBox;
     public GameObject Shield;
-    public float shieldMaxAngle = 20.0f;
     public Rig HandRig;
     public Rig AngleRig;
 
