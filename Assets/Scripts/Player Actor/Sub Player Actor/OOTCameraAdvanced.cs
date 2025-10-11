@@ -36,6 +36,10 @@ public class OOTCameraAdvanced : MonoBehaviour
                 rotate();
                 distance();
             }
+            else if(mJG.isIdle)
+            {
+                DelayedAngleWeightedTurn();
+            }
         }
     }
 
@@ -77,5 +81,46 @@ public class OOTCameraAdvanced : MonoBehaviour
         float targetY = Mathf.InverseLerp(-1f, 1f, dot); // 0..1
         float yT = 1f - Mathf.Exp(-yFollowSpeed * Time.deltaTime); // smoothing
         freeLook.m_YAxis.Value = Mathf.Lerp(freeLook.m_YAxis.Value, targetY, yT);
+    }
+
+    [Header("Delay")]
+    public float recenterDelay = 1.5f;     // seconds
+    public float angleDeadZone = 2f;       // deg; treat as aligned
+
+    [Header("Follow Feel")]
+    public float baseFollowHz = 2.0f;      // baseline responsiveness
+    public float angleBoost = 1.5f;        // extra speed at large angles
+    public float maxLerpPerSec = 0.9f;     // safety cap (0..1 per second)
+
+    float delayTimer;
+    float lastCharYaw;
+
+    void DelayedAngleWeightedTurn()
+    {
+        float charYaw = target.eulerAngles.y;
+        float camYaw  = freeLook.m_XAxis.Value;
+
+        // angle difference [-180,180]
+        float d = Mathf.DeltaAngle(camYaw, charYaw);
+        float ad = Mathf.Abs(d);
+
+        // reset delay when character keeps turning meaningfully
+        if (Mathf.Abs(Mathf.DeltaAngle(lastCharYaw, charYaw)) > 0.1f)
+            delayTimer = 0f;
+        else
+            delayTimer += Time.deltaTime;
+        lastCharYaw = charYaw;
+        
+        if (ad <= angleDeadZone) return;      // already aligned
+
+        if (delayTimer < recenterDelay) return; // still waiting
+
+        // angle-weighted smoothing: faster for big angles, eases near target
+        // convert Hz to exponential smoothing factor
+        float hz = baseFollowHz * (1f + angleBoost * Mathf.Clamp01(ad / 180f));
+        float t = 1f - Mathf.Exp(-hz * Time.deltaTime);
+        t = Mathf.Min(t, maxLerpPerSec * Time.deltaTime); // safety cap
+
+        freeLook.m_XAxis.Value = Mathf.LerpAngle(camYaw, charYaw, t);
     }
 }
