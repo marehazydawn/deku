@@ -32,4 +32,4 @@ MonoBehaviour:
   groundedGravity: -4
   pushPower: 2
   throwPower: 250
-  shieldMaxAngle: 20
+  shieldMaxAngle: 1
