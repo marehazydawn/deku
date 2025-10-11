@@ -6,12 +6,13 @@ using UnityEngine.Animations.Rigging;
 
 public class MovementJumpGravity : State
 {
-    float mag = 0.0f;
-    bool isCrouch = false;
-    bool isStrafing = true;
-    bool isIdle = true;
-    bool isWalk = false;
-    bool isRun = false;
+    public float mag { get; private set; } = 0.0f;
+    public float currFacingAngle { get; private set; } = 0.0f;    
+    public bool isCrouch { get; private set; } = false;
+    public bool isStrafing { get; private set; } = true;
+    public bool isIdle { get; private set; } = true;
+    public bool isWalk { get; private set; } = false;
+    public bool isRun { get; private set; } = false;
 
     int idleFrame = 0;
     int walkFrame = 0;
@@ -315,8 +316,6 @@ public class MovementJumpGravity : State
         // facing from desired direction with camera angle in mind
 
         // set new facing
-        float currFacingAngle;
-
         currFacingAngle = setFacing(newFacing, v);
         
         // new walk position from newFacing

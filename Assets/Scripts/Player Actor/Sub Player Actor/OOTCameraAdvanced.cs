@@ -4,55 +4,78 @@ using Cinemachine;
 [RequireComponent(typeof(CinemachineFreeLook))]
 public class OOTCameraAdvanced : MonoBehaviour
 {
-    [Header("Refs")]
+    float yaw; // camera orbit angle in degrees
+    float characterTurnRate = 100.0f;
+
     public Transform target;
-
-    [Header("Radius")]
-    public float minRadius = 2.0f;   // toward camera
-    public float maxRadius = 6.0f;   // away from camera
-    public float radiusSmooth = 0.2f;
-
-    [Header("Height (per rig)")]
-    // Height when target faces camera (front) and when facing away (behind)
-    public float frontTop = 1.2f, behindTop = 3.0f;
-    public float frontMid = 0.8f, behindMid = 2.0f;
-    public float frontBot = 0.3f, behindBot = 1.0f;
-    public float heightSmooth = 0.25f;
-
-    [Header("Recenter Pulse (C-button feel)")]
-    public KeyCode recenterKey = KeyCode.C;
-    public float recenterTime = 0.25f;   // how fast to snap behind
-    public float recenterPulse = 0.15f;  // how long to keep recenter enabled
-
-    private CinemachineFreeLook fl;
-    private float radiusVel;
-    private float[] heightVel = new float[3];
-    private float pulseTimer;
-
-    public float noTurnConeDeg = 30f;     // degrees toward camera
-    public float yawSpeedOutside = 300f;  // your normal X-axis speed
-    public float yawSpeedInside = 0f;     // 0 = no turning in cone
-    public float coneRadius = 1.8f;       // forced close radius in cone
+    private PlayerActor pA;
+    private MovementJumpGravity mJG;
+    public float turnFollowSpeed = 5.0f;
+    private CinemachineFreeLook freeLook;
 
     void Awake()
     {
-        fl = GetComponent<CinemachineFreeLook>();
+        freeLook = GetComponent<CinemachineFreeLook>();
+        pA = GetComponentInParent<PlayerActor>();
+        mJG = (MovementJumpGravity)pA.state[(int)PlayerActor.StateIndex.WALKING];
 
-        fl.m_BindingMode = CinemachineTransposer.BindingMode.WorldSpace;
-
-        // Set baseline recenter config; we’ll pulse-enable it on demand
-        fl.m_RecenterToTargetHeading.m_enabled = false;
-        fl.m_RecenterToTargetHeading.m_WaitTime = 0f;
-        fl.m_RecenterToTargetHeading.m_RecenteringTime = Mathf.Max(0.01f, recenterTime);
-
-        // Optional: Y recenter to mid-height during pulse
-        fl.m_YAxisRecentering.m_enabled = false;
-        fl.m_YAxisRecentering.m_WaitTime = 0f;
-        fl.m_YAxisRecentering.m_RecenteringTime = Mathf.Max(0.01f, recenterTime);
+        freeLook.m_BindingMode = CinemachineTransposer.BindingMode.WorldSpace;
+        freeLook.m_YAxis.m_InputAxisName = "";   // disable built-in input
     }
+    // constants
+    public float maxTurnSpeed = 120f; // deg/sec
+    public float clampDelta   = 90f;  // limit how far we chase per update
 
     void LateUpdate()
     {
+        // ... your guards (state, run, s window) ...
+        if (pA.stateIndex == PlayerActor.StateIndex.WALKING)
+        {
+            if (mJG.isRun)
+            {
+                rotate();
+                distance();
+            }
+        }
+    }
 
+    void rotate()
+    {
+        float current = freeLook.m_XAxis.Value;
+        float targetYaw = target.eulerAngles.y;
+
+        // 1) work in relative space
+        float delta = Mathf.DeltaAngle(current, targetYaw);
+
+        if (delta <= 135 && delta >= -135)
+        {
+            // 2) limit how far we try to chase this frame (prevents mid-facing surge)
+            delta = Mathf.Clamp(delta, -clampDelta, clampDelta);
+            float limitedTarget = current + delta;
+
+            // 3) keep your LerpAngle "feel"
+            float lerped = Mathf.LerpAngle(current, limitedTarget, turnFollowSpeed * Time.deltaTime);
+
+            // 4) cap the actual step to a constant angular speed
+            float maxStep = maxTurnSpeed * Time.deltaTime;
+            float step = Mathf.Clamp(Mathf.DeltaAngle(current, lerped), -maxStep, maxStep);
+
+            freeLook.m_XAxis.Value = Mathf.Repeat(current + step, 360f);
+        }
+    }
+
+    float yFollowSpeed = 2;
+
+    void distance()
+    {
+        // Example: map “facing camera” → lower rig, “away” → upper rig
+        Vector3 camFwd = (target.position - freeLook.State.FinalPosition);
+        camFwd.y = 0; camFwd.Normalize();
+        Vector3 targFwd = target.forward; targFwd.y = 0; targFwd.Normalize();
+        float dot = Vector3.Dot(targFwd, camFwd);   // -1..1
+
+        float targetY = Mathf.InverseLerp(-1f, 1f, dot); // 0..1
+        float yT = 1f - Mathf.Exp(-yFollowSpeed * Time.deltaTime); // smoothing
+        freeLook.m_YAxis.Value = Mathf.Lerp(freeLook.m_YAxis.Value, targetY, yT);
     }
 }

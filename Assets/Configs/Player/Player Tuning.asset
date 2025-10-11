@@ -16,7 +16,7 @@ MonoBehaviour:
   runSpeed: 10
   airSpeed: 10
   airSpeedClamp: 0.1
-  turnSpeed: 17.5
+  turnSpeed: 309.5
   turnSpeedAir: 7.5
   idleMag: 0.1
   walkMag: 0.2
